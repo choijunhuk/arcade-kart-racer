@@ -15,6 +15,7 @@ const INTRO_STAGGER: float = 0.055
 @onready var _tutorial_prompt: PanelContainer = $TutorialPrompt
 @onready var _start_tutorial_button: Button = $TutorialPrompt/VBox/StartTutorialButton
 @onready var _skip_tutorial_button: Button = $TutorialPrompt/VBox/SkipTutorialButton
+@onready var _menu_buttons: Array[Control] = [_play_button, _time_trial_button, _online_button, _settings_button, _quit_button]
 
 
 func _ready() -> void:
@@ -30,11 +31,21 @@ func _ready() -> void:
 	($Panel/VBox/NetworkMessage as Label).text = GameState.network_message
 	GameState.network_message = ""
 	_quit_button.pressed.connect(_quit_game)
-	wire_vertical_focus([_play_button, _time_trial_button, _online_button, _settings_button, _quit_button])
+	if OS.has_feature("web"):
+		hide_unavailable_on_web()
+	wire_vertical_focus(_menu_buttons)
 	focus_initial(_play_button)
 	_start_tutorial_button.pressed.connect(_on_start_tutorial_pressed)
 	_skip_tutorial_button.pressed.connect(_on_skip_tutorial_pressed)
 	_maybe_show_first_run_prompt()
+
+
+## A browser tab cannot open the UDP sockets ENet needs and cannot be quit by the
+## game, so the web build drops both entries (from the focus loop as well).
+func hide_unavailable_on_web() -> void:
+	for button: Button in [_online_button, _quit_button]:
+		button.hide()
+		_menu_buttons.erase(button)
 
 
 ## Shows the first-run tutorial offer; never seen by automated/headless runs
@@ -45,7 +56,7 @@ func _maybe_show_first_run_prompt() -> void:
 	if bool(SettingsManager.get_setting(&"tutorial", &"tutorial_done", false)):
 		return
 	_tutorial_prompt.visible = true
-	for button: Button in [_play_button, _time_trial_button, _online_button, _settings_button, _quit_button]:
+	for button: Button in _menu_buttons:
 		button.disabled = true
 	wire_vertical_focus([_start_tutorial_button, _skip_tutorial_button])
 	focus_initial(_start_tutorial_button)
@@ -58,9 +69,9 @@ func _on_start_tutorial_pressed() -> void:
 func _on_skip_tutorial_pressed() -> void:
 	SettingsManager.update_setting(&"tutorial", &"tutorial_done", true)
 	_tutorial_prompt.visible = false
-	for button: Button in [_play_button, _time_trial_button, _online_button, _settings_button, _quit_button]:
+	for button: Button in _menu_buttons:
 		button.disabled = false
-	wire_vertical_focus([_play_button, _time_trial_button, _online_button, _settings_button, _quit_button])
+	wire_vertical_focus(_menu_buttons)
 	focus_initial(_play_button)
 
 
