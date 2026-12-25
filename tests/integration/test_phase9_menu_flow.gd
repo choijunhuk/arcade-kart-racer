@@ -221,3 +221,17 @@ func _cancel_transition_overlays() -> void:
 
 func _on_scene_change_requested(scene_path: String) -> void:
 	_last_scene_path = scene_path
+
+
+func test_web_build_drops_online_and_quit_from_the_menu_and_focus_loop() -> void:
+	var menu: MainMenu = (load(MAIN_MENU_PATH) as PackedScene).instantiate() as MainMenu
+	add_child_autofree(menu)
+	menu.hide_unavailable_on_web()
+	menu.wire_vertical_focus(menu._menu_buttons)
+	var play: Button = menu.get_node("Panel/VBox/PlayButton") as Button
+	var time_trial: Button = menu.get_node("Panel/VBox/TimeTrialButton") as Button
+	var settings: Button = menu.get_node("Panel/VBox/SettingsButton") as Button
+	assert_false((menu.get_node("Panel/VBox/OnlineButton") as Button).visible, "ONLINE is hidden")
+	assert_false((menu.get_node("Panel/VBox/QuitButton") as Button).visible, "QUIT is hidden")
+	assert_same(time_trial.get_node(time_trial.focus_neighbor_bottom), settings, "TIME TRIAL skips ONLINE")
+	assert_same(settings.get_node(settings.focus_neighbor_bottom), play, "SETTINGS wraps to PLAY")

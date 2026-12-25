@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Add a browser build (`Web` export preset, published from the `gh-pages` branch). ONLINE and QUIT are
+  hidden there: a browser tab has no UDP sockets and the game cannot close it.
+- Stop `AudioVoice.set_paused` from rewriting an unchanged pause flag every frame; in the browser each
+  write restarted the sound from a new copy of its buffer (about 30 GB copied in 16 s of racing).
 - Save version 3: reset track_02 (Lumen Underpass) best laps, best positions and its
   ghost after PR #30 replaced the track's layout; all other tracks' saved progress
   is preserved. Anyone who played `main` since the track_02 redesign (2026-09-13,

@@ -69,12 +69,16 @@ func update(gain: float, pitch_scale: float, world_position: Vector3 = Vector3.Z
 		flat.pitch_scale = pitch
 
 
-## Applies pause to world voices only; UI and music remain live.
+## Applies pause to world voices only; UI and music remain live. Writes only on a
+## change: step() calls this every frame, and on the web each write restarts the
+## sample from a fresh copy of its whole buffer.
 func set_paused(paused: bool) -> void:
+	var value: bool = paused and pauses_with_world
 	if spatial != null:
-		spatial.stream_paused = paused and pauses_with_world
-	else:
-		flat.stream_paused = paused and pauses_with_world
+		if spatial.stream_paused != value:
+			spatial.stream_paused = value
+	elif flat.stream_paused != value:
+		flat.stream_paused = value
 
 
 ## Expires one-shots using explicit elapsed time, independent of the audio device.

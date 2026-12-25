@@ -3,6 +3,8 @@
 Mario Kart에서 *시스템과 플레이 감각*만 영감을 받은 **완전 오리지널 3D 아케이드 카트 레이싱 게임** 프로젝트.
 엔진: **Godot 4.7 + GDScript**.
 
+**▶ 브라우저에서 바로 하기: https://choijunhuk.github.io/arcade-kart-racer/** (온라인 대전은 데스크톱 빌드에서만 됩니다)
+
 ## 실행
 
 ```bash
